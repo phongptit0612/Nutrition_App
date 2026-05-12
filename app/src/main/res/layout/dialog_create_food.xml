@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:background="@color/colorCard">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tạo Thực Phẩm Mới"
+        android:textSize="18sp"
+        android:textColor="@color/colorTextPrimary"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Name -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Tên thực phẩm *" android:textColor="@color/colorTextSecondary" android:textSize="13sp"
+        android:layout_marginBottom="4dp"/>
+    <EditText android:id="@+id/et_new_food_name"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_input" android:padding="10dp"
+        android:hint="VD: Ức gà luộc" android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary" android:inputType="text"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Calories -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Calo (kcal) *" android:textColor="@color/colorTextSecondary" android:textSize="13sp"
+        android:layout_marginBottom="4dp"/>
+    <EditText android:id="@+id/et_new_food_calories"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_input" android:padding="10dp"
+        android:hint="VD: 165" android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary" android:inputType="numberDecimal"
+        android:layout_marginBottom="12dp"/>
+
+    <!-- Protein / Carbs / Fat row -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:layout_marginBottom="12dp">
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginRight="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Protein (g)" android:textColor="@color/colorProtein" android:textSize="12sp"
+                android:layout_marginBottom="4dp"/>
+            <EditText android:id="@+id/et_new_food_protein"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/bg_input" android:padding="8dp"
+                android:hint="0" android:textColor="@color/colorTextPrimary"
+                android:textColorHint="@color/colorTextSecondary" android:inputType="numberDecimal"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginRight="6dp">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Carbs (g)" android:textColor="@color/colorCarbs" android:textSize="12sp"
+                android:layout_marginBottom="4dp"/>
+            <EditText android:id="@+id/et_new_food_carbs"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/bg_input" android:padding="8dp"
+                android:hint="0" android:textColor="@color/colorTextPrimary"
+                android:textColorHint="@color/colorTextSecondary" android:inputType="numberDecimal"/>
+        </LinearLayout>
+
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="Fat (g)" android:textColor="@color/colorFat" android:textSize="12sp"
+                android:layout_marginBottom="4dp"/>
+            <EditText android:id="@+id/et_new_food_fat"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@drawable/bg_input" android:padding="8dp"
+                android:hint="0" android:textColor="@color/colorTextPrimary"
+                android:textColorHint="@color/colorTextSecondary" android:inputType="numberDecimal"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Unit -->
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Đơn vị đo" android:textColor="@color/colorTextSecondary" android:textSize="13sp"
+        android:layout_marginBottom="4dp"/>
+    <EditText android:id="@+id/et_new_food_unit"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_input" android:padding="10dp"
+        android:hint="VD: 100g, 1 bát, 1 quả" android:textColor="@color/colorTextPrimary"
+        android:textColorHint="@color/colorTextSecondary" android:inputType="text"
+        android:layout_marginBottom="20dp"/>
+
+    <!-- Buttons -->
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button android:id="@+id/btn_new_food_cancel"
+            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:text="Hủy" android:textColor="@color/colorTextSecondary"
+            android:background="@android:color/transparent" android:layout_marginRight="8dp"/>
+        <Button android:id="@+id/btn_new_food_create"
+            android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1"
+            android:text="Tạo mới" android:textColor="@color/white"
+            android:background="@drawable/bg_button_primary"/>
+    </LinearLayout>
+
+</LinearLayout>

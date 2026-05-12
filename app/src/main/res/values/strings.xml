@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quản lý Dinh dưỡng</string>
+    <string name="nav_dashboard">Tổng quan</string>
+    <string name="nav_log">Nhật ký</string>
+    <string name="nav_foods">Thực phẩm</string>
+    <string name="nav_history">Lịch sử</string>
+</resources>

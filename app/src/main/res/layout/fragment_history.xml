@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/colorBackground"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tv_chart_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Lượng Calo 7 Ngày Gần Nhất"
+        android:textSize="18sp"
+        android:textColor="@color/colorTextPrimary"
+        android:textStyle="bold"
+        android:layout_marginBottom="8dp"/>
+
+    <TextView
+        android:id="@+id/tv_avg_calories"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Trung bình 7 ngày: -- kcal/ngày"
+        android:textSize="13sp"
+        android:textColor="@color/colorTextSecondary"
+        android:layout_marginBottom="4dp"/>
+
+    <TextView
+        android:id="@+id/tv_goal_line"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Mục tiêu: -- kcal (đường vàng)"
+        android:textSize="12sp"
+        android:textColor="@color/colorCarbs"
+        android:layout_marginBottom="16dp"/>
+
+    <!-- Custom Bar Chart View -->
+    <com.example.nutritionmanager.ui.custom.BarChartView
+        android:id="@+id/bar_chart"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/bg_card"
+        android:padding="16dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ghi chú: Cột tím (chưa đạt mục tiêu) | Cột đỏ (vượt mục tiêu)"
+        android:textSize="11sp"
+        android:textColor="@color/colorTextSecondary"
+        android:layout_marginTop="12dp"/>
+
+</LinearLayout>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/colorBackground">
+
+    <!-- Date Navigation Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/colorSurface"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <ImageButton
+            android:id="@+id/btn_prev_day"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@android:drawable/ic_media_rew"
+            android:background="@android:color/transparent"
+            android:contentDescription="Previous Day"
+            android:tint="@color/colorPrimary"/>
+
+        <Button
+            android:id="@+id/btn_pick_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Chọn ngày"
+            android:textColor="@color/colorTextSecondary"
+            android:background="@android:color/transparent"
+            android:textSize="12sp"/>
+
+        <TextView
+            android:id="@+id/tv_current_date"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="DD/MM/YYYY"
+            android:textSize="16sp"
+            android:textColor="@color/colorTextPrimary"
+            android:textStyle="bold"
+            android:gravity="center"/>
+
+        <ImageButton
+            android:id="@+id/btn_next_day"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:src="@android:drawable/ic_media_ff"
+            android:background="@android:color/transparent"
+            android:contentDescription="Next Day"
+            android:tint="@color/colorPrimary"/>
+    </LinearLayout>
+
+    <!-- Total calories for day -->
+    <TextView
+        android:id="@+id/tv_total_cal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tổng: 0 kcal"
+        android:textSize="13sp"
+        android:textColor="@color/colorPrimary"
+        android:gravity="center"
+        android:padding="8dp"
+        android:background="@color/colorCard"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Breakfast Section -->
+            <include layout="@layout/section_meal"
+                android:id="@+id/section_breakfast"/>
+
+            <!-- Lunch Section -->
+            <include layout="@layout/section_meal"
+                android:id="@+id/section_lunch"/>
+
+            <!-- Dinner Section -->
+            <include layout="@layout/section_meal"
+                android:id="@+id/section_dinner"/>
+
+            <!-- Snack Section -->
+            <include layout="@layout/section_meal"
+                android:id="@+id/section_snack"/>
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App colors - Dark theme with purple accent -->
+    <color name="colorPrimary">#6C63FF</color>
+    <color name="colorPrimaryDark">#4A42CC</color>
+    <color name="colorAccent">#FF6584</color>
+
+    <!-- Background colors -->
+    <color name="colorBackground">#12121F</color>
+    <color name="colorSurface">#1E1E30</color>
+    <color name="colorCard">#252540</color>
+
+    <!-- Text colors -->
+    <color name="colorTextPrimary">#FFFFFF</color>
+    <color name="colorTextSecondary">#A0A0B0</color>
+
+    <!-- Macro colors -->
+    <color name="colorProtein">#FF6B6B</color>
+    <color name="colorCarbs">#FFD93D</color>
+    <color name="colorFat">#6BCB77</color>
+
+    <!-- Progress track background -->
+    <color name="colorProgressTrack">#2A2A3E</color>
+
+    <!-- Water -->
+    <color name="colorWater">#45B7D1</color>
+
+    <!-- White and transparent -->
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>
