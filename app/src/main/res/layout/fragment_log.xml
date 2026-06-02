@@ -18,7 +18,7 @@
             android:id="@+id/btn_prev_day"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:src="@android:drawable/ic_media_rew"
+            android:src="@drawable/ic_chevron_left"
             android:background="@android:color/transparent"
             android:contentDescription="Previous Day"
             android:tint="@color/colorPrimary"/>
@@ -46,7 +46,7 @@
             android:id="@+id/btn_next_day"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:src="@android:drawable/ic_media_ff"
+            android:src="@drawable/ic_chevron_right"
             android:background="@android:color/transparent"
             android:contentDescription="Next Day"
             android:tint="@color/colorPrimary"/>
@@ -122,7 +122,19 @@
                     android:id="@+id/rv_breakfast"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"/>
+                    android:nestedScrollingEnabled="false"
+                    android:layoutAnimation="@anim/layout_animation_fall_down"/>
+                <TextView
+                    android:id="@+id/tv_breakfast_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa ăn gì • Nhấn + để thêm"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:visibility="gone"/>
             </LinearLayout>
 
             <!-- ======= LUNCH ======= -->
@@ -170,7 +182,19 @@
                     android:id="@+id/rv_lunch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"/>
+                    android:nestedScrollingEnabled="false"
+                    android:layoutAnimation="@anim/layout_animation_fall_down"/>
+                <TextView
+                    android:id="@+id/tv_lunch_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa ăn gì • Nhấn + để thêm"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:visibility="gone"/>
             </LinearLayout>
 
             <!-- ======= DINNER ======= -->
@@ -218,7 +242,19 @@
                     android:id="@+id/rv_dinner"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"/>
+                    android:nestedScrollingEnabled="false"
+                    android:layoutAnimation="@anim/layout_animation_fall_down"/>
+                <TextView
+                    android:id="@+id/tv_dinner_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa ăn gì • Nhấn + để thêm"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:visibility="gone"/>
             </LinearLayout>
 
             <!-- ======= SNACK ======= -->
@@ -266,7 +302,19 @@
                     android:id="@+id/rv_snack"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:nestedScrollingEnabled="false"/>
+                    android:nestedScrollingEnabled="false"
+                    android:layoutAnimation="@anim/layout_animation_fall_down"/>
+                <TextView
+                    android:id="@+id/tv_snack_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chưa ăn gì • Nhấn + để thêm"
+                    android:textColor="@color/colorTextSecondary"
+                    android:textSize="12sp"
+                    android:gravity="center"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:visibility="gone"/>
             </LinearLayout>
 
         </LinearLayout>

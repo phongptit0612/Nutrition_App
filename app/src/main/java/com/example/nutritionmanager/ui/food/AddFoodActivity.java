@@ -16,10 +16,6 @@ import com.example.nutritionmanager.database.DailyLogDao;
 import com.example.nutritionmanager.database.DatabaseHelper;
 import com.example.nutritionmanager.model.DailyLog;
 
-/**
- * Activity to confirm adding a food item to a meal log.
- * Allows setting the portion (multiplier) with quick selection buttons.
- */
 public class AddFoodActivity extends AppCompatActivity {
 
     public static final String EXTRA_FOOD_ID       = "extra_food_id";
@@ -51,7 +47,6 @@ public class AddFoodActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        // Read intent extras
         foodId   = getIntent().getIntExtra(EXTRA_FOOD_ID, -1);
         foodName = getIntent().getStringExtra(EXTRA_FOOD_NAME);
         foodUnit = getIntent().getStringExtra(EXTRA_FOOD_UNIT);
@@ -68,7 +63,6 @@ public class AddFoodActivity extends AppCompatActivity {
         tvFoodName.setText(foodName);
         tvBaseInfo.setText(String.format("%.0f kcal / %s  |  Bữa %s", baseCal, foodUnit, mealType));
 
-        // Live-update calculated calories
         etPortion.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
             @Override public void afterTextChanged(Editable s) {}

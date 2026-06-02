@@ -12,10 +12,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Custom View: Bar Chart for 7-day calorie history.
- * Pure Java/Canvas implementation.
- */
 public class BarChartView extends View {
 
     private Paint barPaint;
@@ -86,24 +82,20 @@ public class BarChartView extends View {
         float chartWidth = width - paddingLeft - paddingRight;
         float chartHeight = height - paddingTop - paddingBottom;
 
-        // Find max value for scaling
         float maxVal = goalLine;
         for (Float v : values) {
             if (v > maxVal) maxVal = v;
         }
         if (maxVal == 0) maxVal = 2000f;
 
-        // Draw axis
         canvas.drawLine(paddingLeft, height - paddingBottom,
                 width - paddingRight, height - paddingBottom, axisPaint);
 
-        // Draw goal line
         if (goalLine > 0) {
             float goalY = paddingTop + chartHeight * (1 - goalLine / maxVal);
             canvas.drawLine(paddingLeft, goalY, width - paddingRight, goalY, goalLinePaint);
         }
 
-        // Draw bars
         int n = values.size();
         float barWidth = chartWidth / (n * 2f);
         float gap = barWidth;
@@ -116,19 +108,16 @@ public class BarChartView extends View {
             float right = left + barWidth;
             float bottom = paddingTop + chartHeight;
 
-            // Color based on goal
             barPaint.setColor(val >= goalLine && goalLine > 0 ? COLOR_BAR_OVER : COLOR_BAR);
 
             RectF barRect = new RectF(left, top, right, bottom);
             canvas.drawRoundRect(barRect, 8f, 8f, barPaint);
 
-            // Draw value above bar
             if (val > 0) {
                 String valStr = String.format("%.0f", val);
                 canvas.drawText(valStr, left + barWidth / 2f, top - 8f, valuePaint);
             }
 
-            // Draw label below bar
             String label = (i < labels.size()) ? labels.get(i) : "";
             canvas.drawText(label, left + barWidth / 2f, height - paddingBottom + 36f, labelPaint);
         }

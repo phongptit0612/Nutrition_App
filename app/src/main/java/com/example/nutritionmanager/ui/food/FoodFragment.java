@@ -21,16 +21,12 @@ import com.example.nutritionmanager.model.Food;
 
 import java.util.List;
 
-/**
- * Module 2: Food Database Fragment (tab in bottom nav).
- * Shows full food list, search bar, and "Create new food" button.
- */
 public class FoodFragment extends Fragment {
 
     private EditText etSearch;
     private RecyclerView rvFoods;
     private Button btnCreateFood;
-
+    private android.widget.CheckBox cbFilterFavorites;
     private FoodDao foodDao;
     private FoodAdapter adapter;
 
@@ -51,12 +47,16 @@ public class FoodFragment extends Fragment {
         etSearch    = view.findViewById(R.id.et_food_search);
         rvFoods     = view.findViewById(R.id.rv_foods);
         btnCreateFood = view.findViewById(R.id.btn_create_food);
+        cbFilterFavorites = view.findViewById(R.id.cb_filter_favorites);
 
         rvFoods.setLayoutManager(new LinearLayoutManager(getContext()));
 
+        cbFilterFavorites.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            loadAllFoods();
+        });
+
         loadAllFoods();
 
-        // Real-time search
         etSearch.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void afterTextChanged(Editable s) {}
@@ -76,20 +76,98 @@ public class FoodFragment extends Fragment {
     }
 
     private void loadAllFoods() {
-        List<Food> foods = foodDao.getAllFoods();
+        boolean showOnlyFav = cbFilterFavorites != null && cbFilterFavorites.isChecked();
+        List<Food> foods = showOnlyFav ? foodDao.getFavoriteFoods() : foodDao.getAllFoods();
         if (adapter == null) {
-            adapter = new FoodAdapter(foods, null); // no add-to-log in this context
+            adapter = new FoodAdapter(foods, this::onFoodItemClick, this::onFavoriteClick);
             rvFoods.setAdapter(adapter);
         } else {
             adapter.updateData(foods);
         }
     }
 
+    private void onFavoriteClick(Food food) {
+        boolean newFav = !food.isFavorite();
+        food.setFavorite(newFav);
+        foodDao.toggleFavorite(food.getId(), newFav);
+        loadAllFoods();
+        String msg = newFav ? "Đã thêm vào yêu thích! ❤️" : "Đã bỏ yêu thích! 💔";
+        android.widget.Toast.makeText(getContext(), msg, android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private void onFoodItemClick(Food food) {
+        if (food.isCustom()) {
+            
+            String[] options = {"Chỉnh sửa", "Xóa", "Hủy"};
+            new androidx.appcompat.app.AlertDialog.Builder(getContext())
+                    .setTitle(food.getName())
+                    .setItems(options, (dialog, which) -> {
+                        if (which == 0) {
+                            
+                            showEditFoodDialog(food);
+                        } else if (which == 1) {
+                            
+                            confirmDeleteFood(food);
+                        }
+                    })
+                    .show();
+        } else {
+            
+            String detailMsg = String.format(java.util.Locale.getDefault(),
+                    "Đơn vị tính: %s\n" +
+                    "Calo: %.1f kcal\n" +
+                    "Protein (Đạm): %.1f g\n" +
+                    "Carbs (Tinh bột): %.1f g\n" +
+                    "Fat (Chất béo): %.1f g",
+                    food.getUnit(), food.getCalories(), food.getProtein(), food.getCarbs(), food.getFat());
+
+            new androidx.appcompat.app.AlertDialog.Builder(getContext())
+                    .setTitle(food.getName())
+                    .setMessage(detailMsg)
+                    .setPositiveButton("Đóng", null)
+                    .show();
+        }
+    }
+
+    private void showEditFoodDialog(Food food) {
+        CreateFoodDialog dialog = new CreateFoodDialog(getContext(), food, updatedFood -> {
+            foodDao.updateFood(updatedFood);
+            loadAllFoods();
+            android.widget.Toast.makeText(getContext(), "Đã cập nhật thực phẩm!", android.widget.Toast.LENGTH_SHORT).show();
+        });
+        dialog.show();
+    }
+
+    private void confirmDeleteFood(Food food) {
+        new androidx.appcompat.app.AlertDialog.Builder(getContext())
+                .setTitle("Xóa thực phẩm?")
+                .setMessage("Bạn có chắc chắn muốn xóa \"" + food.getName() + "\" không?")
+                .setPositiveButton("Xóa", (dialog, which) -> {
+                    foodDao.deleteFood(food.getId());
+                    loadAllFoods();
+                    android.widget.Toast.makeText(getContext(), "Đã xóa!", android.widget.Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
     private void searchFoods(String keyword) {
-        List<Food> foods = keyword.isEmpty()
-                ? foodDao.getAllFoods()
-                : foodDao.searchFoods(keyword);
-        adapter.updateData(foods);
+        boolean showOnlyFav = cbFilterFavorites != null && cbFilterFavorites.isChecked();
+        List<Food> foods;
+        if (keyword.isEmpty()) {
+            foods = showOnlyFav ? foodDao.getFavoriteFoods() : foodDao.getAllFoods();
+        } else {
+            List<Food> searchResults = foodDao.searchFoods(keyword);
+            if (showOnlyFav) {
+                foods = new java.util.ArrayList<>();
+                for (Food f : searchResults) {
+                    if (f.isFavorite()) foods.add(f);
+                }
+            } else {
+                foods = searchResults;
+            }
+        }
+        adapter.updateData(foods, keyword);
     }
 
     private void showCreateFoodDialog() {

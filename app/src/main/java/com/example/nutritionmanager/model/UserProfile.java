@@ -1,17 +1,13 @@
 package com.example.nutritionmanager.model;
 
-/**
- * Model class for User Profile.
- * Stores all personal data and calculated nutritional goals.
- */
 public class UserProfile {
     private int id;
     private int age;
-    private String gender;      // "male" or "female"
+    private String gender;      
     private double heightCm;
     private double weightKg;
-    private int activityLevel;  // 1=Ít, 2=Vừa, 3=Nhiều
-    private String goal;        // "lose", "maintain", "gain"
+    private int activityLevel;  
+    private String goal;        
     private double tdee;
     private double calorieGoal;
     private double proteinGoal;
@@ -30,10 +26,6 @@ public class UserProfile {
         this.activityLevel = activityLevel;
         this.goal = goal;
     }
-
-    // =====================================================
-    // GETTERS & SETTERS
-    // =====================================================
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

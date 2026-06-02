@@ -9,10 +9,6 @@ import com.example.nutritionmanager.model.Food;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DAO for foods table.
- * Handles CRUD operations for food items (default + custom).
- */
 public class FoodDao {
 
     private final DatabaseHelper dbHelper;
@@ -21,10 +17,6 @@ public class FoodDao {
         this.dbHelper = dbHelper;
     }
 
-    /**
-     * INSERT a new custom food item.
-     * Returns the new row ID or -1 on failure.
-     */
     public long insertFood(Food food) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues cv = buildContentValues(food);
@@ -33,9 +25,6 @@ public class FoodDao {
         return id;
     }
 
-    /**
-     * SELECT all foods, ordered by name.
-     */
     public List<Food> getAllFoods() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Food> foods = new ArrayList<>();
@@ -54,9 +43,6 @@ public class FoodDao {
         return foods;
     }
 
-    /**
-     * SELECT foods matching a search keyword (name LIKE).
-     */
     public List<Food> searchFoods(String keyword) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<Food> foods = new ArrayList<>();
@@ -76,9 +62,6 @@ public class FoodDao {
         return foods;
     }
 
-    /**
-     * SELECT a single food by its ID.
-     */
     public Food getFoodById(int foodId) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Food food = null;
@@ -95,10 +78,6 @@ public class FoodDao {
         return food;
     }
 
-    /**
-     * DELETE a food item by ID.
-     * Returns number of rows deleted.
-     */
     public int deleteFood(int foodId) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int rows = db.delete(
@@ -110,9 +89,18 @@ public class FoodDao {
         return rows;
     }
 
-    // =====================================================
-    // HELPERS
-    // =====================================================
+    public int updateFood(Food food) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = buildContentValues(food);
+        int rows = db.update(
+                DatabaseHelper.TABLE_FOODS,
+                cv,
+                DatabaseHelper.COL_FOOD_ID + " = ?",
+                new String[]{String.valueOf(food.getId())}
+        );
+        db.close();
+        return rows;
+    }
 
     private ContentValues buildContentValues(Food f) {
         ContentValues cv = new ContentValues();
@@ -123,6 +111,7 @@ public class FoodDao {
         cv.put(DatabaseHelper.COL_FOOD_FAT, f.getFat());
         cv.put(DatabaseHelper.COL_FOOD_UNIT, f.getUnit());
         cv.put(DatabaseHelper.COL_FOOD_IS_CUSTOM, f.isCustom() ? 1 : 0);
+        cv.put(DatabaseHelper.COL_FOOD_IS_FAVORITE, f.isFavorite() ? 1 : 0);
         return cv;
     }
 
@@ -136,6 +125,32 @@ public class FoodDao {
         f.setFat(cursor.getDouble(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FOOD_FAT)));
         f.setUnit(cursor.getString(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FOOD_UNIT)));
         f.setCustom(cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FOOD_IS_CUSTOM)) == 1);
+        f.setFavorite(cursor.getInt(cursor.getColumnIndexOrThrow(DatabaseHelper.COL_FOOD_IS_FAVORITE)) == 1);
         return f;
+    }
+
+    public void toggleFavorite(int foodId, boolean isFavorite) {
+        SQLiteDatabase db = dbHelper.getWritableDatabase();
+        ContentValues cv = new ContentValues();
+        cv.put(DatabaseHelper.COL_FOOD_IS_FAVORITE, isFavorite ? 1 : 0);
+        db.update(DatabaseHelper.TABLE_FOODS, cv, DatabaseHelper.COL_FOOD_ID + " = ?", new String[]{String.valueOf(foodId)});
+        db.close();
+    }
+
+    public List<Food> getFavoriteFoods() {
+        SQLiteDatabase db = dbHelper.getReadableDatabase();
+        List<Food> foods = new ArrayList<>();
+        String sql = "SELECT * FROM " + DatabaseHelper.TABLE_FOODS +
+                     " WHERE " + DatabaseHelper.COL_FOOD_IS_FAVORITE + " = 1" +
+                     " ORDER BY " + DatabaseHelper.COL_FOOD_NAME + " ASC";
+        Cursor cursor = db.rawQuery(sql, null);
+        if (cursor.moveToFirst()) {
+            do {
+                foods.add(cursorToFood(cursor));
+            } while (cursor.moveToNext());
+        }
+        cursor.close();
+        db.close();
+        return foods;
     }
 }

@@ -20,11 +20,6 @@ import com.example.nutritionmanager.model.UserProfile;
 import com.example.nutritionmanager.ui.main.MainActivity;
 import com.example.nutritionmanager.util.NutritionCalculator;
 
-/**
- * Module 1: Onboarding Screen.
- * Shown only on first launch. Collects user data,
- * calculates TDEE and calorie goals, saves to DB.
- */
 public class OnboardingActivity extends AppCompatActivity {
 
     private EditText etAge, etHeight, etWeight;
@@ -39,7 +34,6 @@ public class OnboardingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Check if setup is already done -> skip to MainActivity
         DatabaseHelper dbHelper = new DatabaseHelper(this);
         userProfileDao = new UserProfileDao(dbHelper);
 
@@ -80,7 +74,7 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void saveProfile() {
-        // Validate inputs
+        
         String ageStr = etAge.getText().toString().trim();
         String heightStr = etHeight.getText().toString().trim();
         String weightStr = etWeight.getText().toString().trim();
@@ -105,28 +99,21 @@ public class OnboardingActivity extends AppCompatActivity {
             double height = Double.parseDouble(heightStr);
             double weight = Double.parseDouble(weightStr);
 
-            // Get gender
             RadioButton rbGender = findViewById(rgGender.getCheckedRadioButtonId());
-            String gender = rbGender.getTag().toString(); // "male" or "female"
+            String gender = rbGender.getTag().toString(); 
 
-            // Get activity level (1-indexed from spinner position)
             int activityLevel = spinnerActivity.getSelectedItemPosition() + 1;
 
-            // Get goal
             RadioButton rbGoal = findViewById(rgGoal.getCheckedRadioButtonId());
-            String goal = rbGoal.getTag().toString(); // "lose", "maintain", "gain"
+            String goal = rbGoal.getTag().toString(); 
 
-            // Build UserProfile
             UserProfile profile = new UserProfile(age, gender, height, weight, activityLevel, goal);
 
-            // Calculate BMR, TDEE, calorie goals using Mifflin-St Jeor
             NutritionCalculator.calculate(profile);
             profile.setSetupDone(true);
 
-            // Save to DB
             userProfileDao.insertUserProfile(profile);
 
-            // Show calculated result to user
             String result = String.format(
                 "Hồ sơ đã lưu!\n" +
                 "BMR: %.0f kcal\n" +
@@ -143,7 +130,6 @@ public class OnboardingActivity extends AppCompatActivity {
             tvResult.setText(result);
             tvResult.setVisibility(View.VISIBLE);
 
-            // Navigate to main screen after short delay
             btnSave.postDelayed(new Runnable() {
                 @Override
                 public void run() {

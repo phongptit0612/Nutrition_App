@@ -17,23 +17,26 @@ import com.example.nutritionmanager.model.DaySummary;
 import com.example.nutritionmanager.model.UserProfile;
 import com.example.nutritionmanager.ui.custom.BarChartView;
 import com.example.nutritionmanager.util.DateUtils;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Module 6: History Fragment.
- * Shows a custom Bar Chart of calorie intake over the last 7 days.
- * Data sourced from daily_log table via SQL aggregate query.
- */
 public class HistoryFragment extends Fragment {
 
     private BarChartView barChart;
     private TextView tvChartTitle, tvAvgCalories, tvGoalLine;
 
+    private com.example.nutritionmanager.ui.custom.WeightLineChartView weightLineChart;
+    private TextView tvAvgWeight;
+    private RecyclerView rvWeightHistory;
+    private WeightAdapter weightAdapter;
+
     private DailyLogDao dailyLogDao;
     private UserProfileDao userProfileDao;
+    private com.example.nutritionmanager.database.WaterWeightDao waterWeightDao;
 
     @Nullable
     @Override
@@ -49,11 +52,18 @@ public class HistoryFragment extends Fragment {
         DatabaseHelper dbHelper = new DatabaseHelper(getContext());
         dailyLogDao   = new DailyLogDao(dbHelper);
         userProfileDao = new UserProfileDao(dbHelper);
+        waterWeightDao = new com.example.nutritionmanager.database.WaterWeightDao(dbHelper);
 
         barChart      = view.findViewById(R.id.bar_chart);
         tvChartTitle  = view.findViewById(R.id.tv_chart_title);
         tvAvgCalories = view.findViewById(R.id.tv_avg_calories);
         tvGoalLine    = view.findViewById(R.id.tv_goal_line);
+        
+        weightLineChart = view.findViewById(R.id.weight_line_chart);
+        tvAvgWeight     = view.findViewById(R.id.tv_avg_weight);
+        
+        rvWeightHistory = view.findViewById(R.id.rv_weight_history);
+        rvWeightHistory.setLayoutManager(new LinearLayoutManager(getContext()));
 
         loadHistoryData();
     }
@@ -65,13 +75,10 @@ public class HistoryFragment extends Fragment {
     }
 
     private void loadHistoryData() {
-        // Get last 7 days summary from DB
+        
         List<DaySummary> summaries = dailyLogDao.getCaloriesForLastNDays(7);
-
-        // Data comes DESC from DB, reverse to show oldest -> newest
         Collections.reverse(summaries);
 
-        // Build chart data
         List<Float> values = new ArrayList<>();
         List<String> labels = new ArrayList<>();
         double totalCal = 0;
@@ -82,21 +89,60 @@ public class HistoryFragment extends Fragment {
             totalCal += s.getTotalCalories();
         }
 
-        // Get user's calorie goal
         UserProfile profile = userProfileDao.getUserProfile();
         float goalLine = (profile != null) ? (float) profile.getCalorieGoal() : 0f;
 
-        // Set chart data
         barChart.setData(values, labels, goalLine);
 
-        // Summary info
         double avg = summaries.isEmpty() ? 0 : totalCal / summaries.size();
         tvAvgCalories.setText(String.format("Trung bình 7 ngày: %.0f kcal/ngày", avg));
 
         if (profile != null) {
             tvGoalLine.setText(String.format("Mục tiêu: %.0f kcal (đường vàng)", profile.getCalorieGoal()));
         }
-
         tvChartTitle.setText("Lượng Calo 7 Ngày Gần Nhất");
+
+        List<DaySummary> weightSummaries = waterWeightDao.getWeightHistory(7);
+        Collections.reverse(weightSummaries);
+
+        List<Float> weights = new ArrayList<>();
+        List<String> weightLabels = new ArrayList<>();
+        double totalWeight = 0;
+
+        for (DaySummary s : weightSummaries) {
+            weights.add((float) s.getTotalCalories()); 
+            weightLabels.add(DateUtils.toShortDay(s.getDate()));
+            totalWeight += s.getTotalCalories();
+        }
+
+        weightLineChart.setData(weights, weightLabels);
+
+        double avgWeight = weightSummaries.isEmpty() ? 0 : totalWeight / weightSummaries.size();
+        if (avgWeight > 0) {
+            tvAvgWeight.setText(String.format("Cân nặng trung bình: %.1f kg", avgWeight));
+        } else {
+            tvAvgWeight.setText("Chưa có dữ liệu cân nặng lịch sử");
+        }
+
+        List<com.example.nutritionmanager.model.WeightLog> weightLogs = waterWeightDao.getRecentWeightLogs(7);
+        if (weightAdapter == null) {
+            weightAdapter = new WeightAdapter(weightLogs, this::onWeightDeleteClick);
+            rvWeightHistory.setAdapter(weightAdapter);
+        } else {
+            weightAdapter.updateData(weightLogs);
+        }
+    }
+
+    private void onWeightDeleteClick(com.example.nutritionmanager.model.WeightLog log) {
+        new androidx.appcompat.app.AlertDialog.Builder(getContext())
+                .setTitle("Xóa mốc cân nặng?")
+                .setMessage("Bạn có chắc chắn muốn xóa mốc cân nặng \"" + log.getWeight() + " kg\" ngày " + DateUtils.toDisplayFormat(log.getDate()) + " không?")
+                .setPositiveButton("Xóa", (dialog, which) -> {
+                    waterWeightDao.deleteWeight(log.getId());
+                    loadHistoryData();
+                    android.widget.Toast.makeText(getContext(), "Đã xóa mốc cân nặng!", android.widget.Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
     }
 }

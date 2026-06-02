@@ -6,10 +6,6 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.example.nutritionmanager.model.UserProfile;
 
-/**
- * DAO for user_profile table.
- * Handles all CRUD operations for user profile data.
- */
 public class UserProfileDao {
 
     private final DatabaseHelper dbHelper;
@@ -18,10 +14,6 @@ public class UserProfileDao {
         this.dbHelper = dbHelper;
     }
 
-    /**
-     * INSERT a new user profile into the database.
-     * Returns the new row ID or -1 on failure.
-     */
     public long insertUserProfile(UserProfile profile) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues cv = buildContentValues(profile);
@@ -31,9 +23,6 @@ public class UserProfileDao {
         return id;
     }
 
-    /**
-     * UPDATE the existing user profile (always ID=1 for single-user app).
-     */
     public int updateUserProfile(UserProfile profile) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues cv = buildContentValues(profile);
@@ -48,18 +37,14 @@ public class UserProfileDao {
         return rows;
     }
 
-    /**
-     * SELECT the single user profile from database.
-     * Returns null if no profile exists yet.
-     */
     public UserProfile getUserProfile() {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         Cursor cursor = db.query(
                 DatabaseHelper.TABLE_USER_PROFILE,
-                null,           // all columns
+                null,           
                 null, null, null, null,
                 DatabaseHelper.COL_USER_ID + " ASC",
-                "1"             // LIMIT 1
+                "1"             
         );
 
         UserProfile profile = null;
@@ -71,17 +56,10 @@ public class UserProfileDao {
         return profile;
     }
 
-    /**
-     * Check if user has completed the initial setup.
-     */
     public boolean isSetupDone() {
         UserProfile p = getUserProfile();
         return p != null && p.isSetupDone();
     }
-
-    // =====================================================
-    // HELPERS
-    // =====================================================
 
     private ContentValues buildContentValues(UserProfile p) {
         ContentValues cv = new ContentValues();

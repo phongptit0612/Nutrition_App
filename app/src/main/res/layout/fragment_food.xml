@@ -38,12 +38,32 @@
             android:padding="10dp"/>
     </LinearLayout>
 
-    <TextView
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="CƠ SỞ DỮ LIỆU THỰC PHẨM"
-        style="@style/SectionHeader"
-        android:padding="16dp"/>
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="CƠ SỞ DỮ LIỆU THỰC PHẨM"
+            style="@style/SectionHeader"/>
+
+        <CheckBox
+            android:id="@+id/cb_filter_favorites"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Yêu thích ❤️"
+            android:textColor="@color/colorTextSecondary"
+            android:textSize="12sp"
+            android:buttonTint="@color/colorAccent"/>
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_foods"
@@ -52,6 +72,7 @@
         android:layout_weight="1"
         android:paddingStart="12dp"
         android:paddingEnd="12dp"
-        android:clipToPadding="false"/>
+        android:clipToPadding="false"
+        android:layoutAnimation="@anim/layout_animation_fall_down"/>
 
 </LinearLayout>

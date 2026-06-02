@@ -1,54 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
     android:background="@color/colorBackground"
-    android:padding="16dp">
+    android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/tv_chart_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Lượng Calo 7 Ngày Gần Nhất"
-        android:textSize="18sp"
-        android:textColor="@color/colorTextPrimary"
-        android:textStyle="bold"
-        android:layout_marginBottom="8dp"/>
-
-    <TextView
-        android:id="@+id/tv_avg_calories"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Trung bình 7 ngày: -- kcal/ngày"
-        android:textSize="13sp"
-        android:textColor="@color/colorTextSecondary"
-        android:layout_marginBottom="4dp"/>
-
-    <TextView
-        android:id="@+id/tv_goal_line"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Mục tiêu: -- kcal (đường vàng)"
-        android:textSize="12sp"
-        android:textColor="@color/colorCarbs"
-        android:layout_marginBottom="16dp"/>
-
-    <!-- Custom Bar Chart View -->
-    <com.example.nutritionmanager.ui.custom.BarChartView
-        android:id="@+id/bar_chart"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:background="@drawable/bg_card"
-        android:padding="16dp"/>
-
-    <TextView
-        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Ghi chú: Cột tím (chưa đạt mục tiêu) | Cột đỏ (vượt mục tiêu)"
-        android:textSize="11sp"
-        android:textColor="@color/colorTextSecondary"
-        android:layout_marginTop="12dp"/>
+        android:orientation="vertical"
+        android:padding="8dp">
 
-</LinearLayout>
+        <!-- CARD 1: CALORIE CHART -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_margin="8dp">
+
+            <TextView
+                android:id="@+id/tv_chart_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Lượng Calo 7 Ngày Gần Nhất"
+                android:textSize="17sp"
+                android:textColor="@color/colorTextPrimary"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:id="@+id/tv_avg_calories"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Trung bình 7 ngày: -- kcal/ngày"
+                android:textSize="13sp"
+                android:textColor="@color/colorTextSecondary"
+                android:layout_marginBottom="4dp"/>
+
+            <TextView
+                android:id="@+id/tv_goal_line"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mục tiêu: -- kcal (đường vàng)"
+                android:textSize="12sp"
+                android:textColor="@color/colorCarbs"
+                android:layout_marginBottom="16dp"/>
+
+            <!-- Custom Bar Chart View (Fixed Height for ScrollView consistency) -->
+            <com.example.nutritionmanager.ui.custom.BarChartView
+                android:id="@+id/bar_chart"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:padding="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ghi chú: Cột tím (chưa đạt) | Cột đỏ (vượt mục tiêu)"
+                android:textSize="11sp"
+                android:textColor="@color/colorTextSecondary"
+                android:layout_marginTop="12dp"
+                android:layout_gravity="center_horizontal"/>
+        </LinearLayout>
+
+        <!-- CARD 2: WEIGHT CHART -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:layout_margin="8dp">
+
+            <TextView
+                android:id="@+id/tv_weight_chart_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Diễn Biến Cân Nặng 7 Ngày"
+                android:textSize="17sp"
+                android:textColor="@color/colorTextPrimary"
+                android:textStyle="bold"
+                android:layout_marginBottom="8dp"/>
+
+            <TextView
+                android:id="@+id/tv_avg_weight"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Cân nặng trung bình: -- kg"
+                android:textSize="13sp"
+                android:textColor="@color/colorTextSecondary"
+                android:layout_marginBottom="24dp"/>
+
+            <!-- Custom Line Chart View -->
+            <com.example.nutritionmanager.ui.custom.WeightLineChartView
+                android:id="@+id/weight_line_chart"
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:padding="8dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ghi chú: Thể hiện xu hướng thay đổi cân nặng thực tế"
+                android:textSize="11sp"
+                android:textColor="@color/colorTextSecondary"
+                android:layout_marginTop="12dp"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="LỊCH SỬ GHI NHẬN CÂN NẶNG"
+                style="@style/SectionHeader"
+                android:layout_marginBottom="8dp"/>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_weight_history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                android:layoutAnimation="@anim/layout_animation_fall_down"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

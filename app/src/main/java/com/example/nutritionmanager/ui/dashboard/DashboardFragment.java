@@ -26,32 +26,23 @@ import com.example.nutritionmanager.ui.custom.CircularProgressBar;
 import com.example.nutritionmanager.util.DateUtils;
 import com.example.nutritionmanager.util.NutritionCalculator;
 
-/**
- * Module 4 + Module 5: Dashboard Fragment.
- * Shows circular calorie progress, macro progress bars,
- * and water tracker with +/- buttons.
- */
 public class DashboardFragment extends Fragment {
 
-    // Calorie display
     private CircularProgressBar circularProgressBar;
     private TextView tvCaloriesConsumed, tvCaloriesGoal, tvCaloriesRemaining;
 
-    // Macro progress bars
     private ProgressBar pbProtein, pbCarbs, pbFat;
     private TextView tvProteinVal, tvCarbsVal, tvFatVal;
     private TextView tvProteinGoal, tvCarbsGoal, tvFatGoal;
 
-    // Water tracker
     private TextView tvWaterAmount;
     private Button btnWaterPlus, btnWaterMinus;
     private ProgressBar pbWater;
 
-    // Profile info
     private TextView tvGreeting, tvGoalInfo;
-    private Button btnUpdateWeight;
+    private Button btnUpdateWeight, btnResetProfile;
+    private android.widget.Switch swWaterReminder;
 
-    // DAOs
     private UserProfileDao userProfileDao;
     private DailyLogDao dailyLogDao;
     private WaterWeightDao waterWeightDao;
@@ -70,7 +61,6 @@ public class DashboardFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        // Initialize DAOs
         DatabaseHelper dbHelper = new DatabaseHelper(getContext());
         userProfileDao = new UserProfileDao(dbHelper);
         dailyLogDao = new DailyLogDao(dbHelper);
@@ -79,12 +69,14 @@ public class DashboardFragment extends Fragment {
         initViews(view);
         setupWaterButtons();
         setupUpdateWeightButton();
+        setupResetProfileButton();
+        setupWaterReminderSwitch();
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // Refresh data every time fragment comes into view
+        
         refreshDashboard();
     }
 
@@ -112,6 +104,8 @@ public class DashboardFragment extends Fragment {
         tvGreeting      = view.findViewById(R.id.tv_greeting);
         tvGoalInfo      = view.findViewById(R.id.tv_goal_info);
         btnUpdateWeight = view.findViewById(R.id.btn_update_weight);
+        btnResetProfile = view.findViewById(R.id.btn_reset_profile);
+        swWaterReminder = view.findViewById(R.id.sw_water_reminder);
     }
 
     private void refreshDashboard() {
@@ -119,25 +113,21 @@ public class DashboardFragment extends Fragment {
         UserProfile profile = userProfileDao.getUserProfile();
         if (profile == null) return;
 
-        // Greeting
         tvGreeting.setText("Xin chào!");
         tvGoalInfo.setText("Mục tiêu: " + NutritionCalculator.getGoalLabel(profile.getGoal()) +
                            " | " + NutritionCalculator.getActivityLabel(profile.getActivityLevel()));
 
-        // Get today's summary
         DaySummary summary = dailyLogDao.getSummaryForDate(today);
         double calorieGoal = profile.getCalorieGoal();
         double consumed = summary.getTotalCalories();
         double remaining = calorieGoal - consumed;
 
-        // Circular progress bar (calorie progress)
         int progress = (calorieGoal > 0) ? (int) Math.min(100, (consumed / calorieGoal) * 100) : 0;
         circularProgressBar.setProgress(progress);
         tvCaloriesConsumed.setText(String.format("%.0f kcal", consumed));
         tvCaloriesGoal.setText(String.format("/ %.0f kcal", calorieGoal));
         tvCaloriesRemaining.setText(String.format("Còn lại: %.0f kcal", Math.max(0, remaining)));
 
-        // Macro progress bars
         updateMacroBar(pbProtein, tvProteinVal, tvProteinGoal,
                 summary.getTotalProtein(), profile.getProteinGoal(), "g");
         updateMacroBar(pbCarbs, tvCarbsVal, tvCarbsGoal,
@@ -145,7 +135,6 @@ public class DashboardFragment extends Fragment {
         updateMacroBar(pbFat, tvFatVal, tvFatGoal,
                 summary.getTotalFat(), profile.getFatGoal(), "g");
 
-        // Water tracker
         int waterMl = waterWeightDao.getWaterForDate(today);
         updateWaterDisplay(waterMl);
     }
@@ -198,9 +187,6 @@ public class DashboardFragment extends Fragment {
         });
     }
 
-    /**
-     * Module 6: Popup to update weight and recalculate TDEE.
-     */
     private void showUpdateWeightDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(getContext());
         builder.setTitle("Cập nhật Cân nặng");
@@ -234,10 +220,8 @@ public class DashboardFragment extends Fragment {
         UserProfile profile = userProfileDao.getUserProfile();
         if (profile == null) return;
 
-        // Log current weight
         waterWeightDao.insertWeight(DateUtils.today(), newWeight);
 
-        // Update profile weight and recalculate
         profile.setWeightKg(newWeight);
         NutritionCalculator.calculate(profile);
         userProfileDao.updateUserProfile(profile);
@@ -247,5 +231,114 @@ public class DashboardFragment extends Fragment {
                 Toast.LENGTH_LONG).show();
 
         refreshDashboard();
+    }
+
+    private void setupResetProfileButton() {
+        btnResetProfile.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                showResetProfileConfirmDialog();
+            }
+        });
+    }
+
+    private void showResetProfileConfirmDialog() {
+        new AlertDialog.Builder(getContext())
+                .setTitle("Reset ứng dụng?")
+                .setMessage("Bạn có chắc chắn muốn xóa hồ sơ hiện tại và thiết lập lại từ đầu không?\n\nToàn bộ nhật ký ăn uống, lượng nước và lịch sử cân nặng của bạn cũng sẽ được reset sạch.")
+                .setPositiveButton("Reset & Đăng xuất", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        performAppReset();
+                    }
+                })
+                .setNegativeButton("Hủy", null)
+                .show();
+    }
+
+    private void performAppReset() {
+        try {
+            DatabaseHelper dbHelper = new DatabaseHelper(getContext());
+            android.database.sqlite.SQLiteDatabase db = dbHelper.getWritableDatabase();
+            db.execSQL("DELETE FROM " + DatabaseHelper.TABLE_USER_PROFILE);
+            db.execSQL("DELETE FROM " + DatabaseHelper.TABLE_DAILY_LOG);
+            db.execSQL("DELETE FROM " + DatabaseHelper.TABLE_WATER_LOG);
+            db.execSQL("DELETE FROM " + DatabaseHelper.TABLE_WEIGHT_LOG);
+            db.execSQL("DELETE FROM " + DatabaseHelper.TABLE_FOODS + " WHERE " + DatabaseHelper.COL_FOOD_IS_CUSTOM + " = 1");
+            db.close();
+
+            Toast.makeText(getContext(), "Đã reset toàn bộ dữ liệu ứng dụng!", Toast.LENGTH_SHORT).show();
+
+            android.content.Intent intent = new android.content.Intent(getActivity(), com.example.nutritionmanager.ui.onboarding.OnboardingActivity.class);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+
+            if (getActivity() != null) {
+                getActivity().finish();
+            }
+        } catch (Exception e) {
+            Toast.makeText(getContext(), "Lỗi khi reset: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void setupWaterReminderSwitch() {
+        android.content.SharedPreferences prefs = getActivity().getSharedPreferences("NutritionPrefs", android.content.Context.MODE_PRIVATE);
+        boolean isEnabled = prefs.getBoolean("water_reminder_enabled", false);
+        swWaterReminder.setChecked(isEnabled);
+
+        swWaterReminder.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            prefs.edit().putBoolean("water_reminder_enabled", isChecked).apply();
+            if (isChecked) {
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+                    if (androidx.core.content.ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 102);
+                    }
+                }
+                scheduleWaterReminder();
+            } else {
+                cancelWaterReminder();
+            }
+        });
+    }
+
+    private void scheduleWaterReminder() {
+        try {
+            android.app.AlarmManager alarmManager = (android.app.AlarmManager) getContext().getSystemService(android.content.Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+
+            android.content.Intent intent = new android.content.Intent(getContext(), com.example.nutritionmanager.util.WaterReminderReceiver.class);
+            int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+            }
+            android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(getContext(), 0, intent, flags);
+
+            long firstTrigger = System.currentTimeMillis() + 10000; 
+            long interval = 2 * 60 * 60 * 1000; 
+
+            alarmManager.setRepeating(android.app.AlarmManager.RTC_WAKEUP, firstTrigger, interval, pendingIntent);
+            Toast.makeText(getContext(), "Đã bật nhắc nhở! Thông báo đầu tiên sau 10 giây.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(getContext(), "Lỗi khi đặt lịch: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void cancelWaterReminder() {
+        try {
+            android.app.AlarmManager alarmManager = (android.app.AlarmManager) getContext().getSystemService(android.content.Context.ALARM_SERVICE);
+            if (alarmManager == null) return;
+
+            android.content.Intent intent = new android.content.Intent(getContext(), com.example.nutritionmanager.util.WaterReminderReceiver.class);
+            int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+            }
+            android.app.PendingIntent pendingIntent = android.app.PendingIntent.getBroadcast(getContext(), 0, intent, flags);
+
+            alarmManager.cancel(pendingIntent);
+            Toast.makeText(getContext(), "Đã tắt nhắc nhở uống nước!", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(getContext(), "Lỗi khi hủy: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+        }
     }
 }

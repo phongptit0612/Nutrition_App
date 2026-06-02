@@ -30,11 +30,6 @@ import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Module 3: Daily Log Fragment.
- * Shows meals grouped by type for a selected date.
- * Allows adding food via + button and deleting entries.
- */
 public class LogFragment extends Fragment {
 
     public static final String EXTRA_DATE      = "extra_date";
@@ -44,10 +39,10 @@ public class LogFragment extends Fragment {
     private ImageButton btnPrevDay, btnNextDay;
     private Button btnPickDate;
 
-    // Meal sections
     private RecyclerView rvBreakfast, rvLunch, rvDinner, rvSnack;
     private Button btnAddBreakfast, btnAddLunch, btnAddDinner, btnAddSnack;
     private TextView tvBreakfastCal, tvLunchCal, tvDinnerCal, tvSnackCal;
+    private TextView tvBreakfastEmpty, tvLunchEmpty, tvDinnerEmpty, tvSnackEmpty;
     private TextView tvTotalCal;
 
     private DailyLogDao dailyLogDao;
@@ -85,7 +80,7 @@ public class LogFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        refreshLog(); // Refresh when returning from FoodSearchActivity
+        refreshLog(); 
     }
 
     private void initViews(View view) {
@@ -109,6 +104,11 @@ public class LogFragment extends Fragment {
         tvDinnerCal      = view.findViewById(R.id.tv_dinner_cal);
         tvSnackCal       = view.findViewById(R.id.tv_snack_cal);
         tvTotalCal       = view.findViewById(R.id.tv_total_cal);
+
+        tvBreakfastEmpty = view.findViewById(R.id.tv_breakfast_empty);
+        tvLunchEmpty     = view.findViewById(R.id.tv_lunch_empty);
+        tvDinnerEmpty    = view.findViewById(R.id.tv_dinner_empty);
+        tvSnackEmpty     = view.findViewById(R.id.tv_snack_empty);
     }
 
     private void setupAdapters() {
@@ -194,7 +194,11 @@ public class LogFragment extends Fragment {
         dinnerAdapter.updateData(dinner);
         snackAdapter.updateData(snack);
 
-        // Update calorie summaries per meal
+        updateMealSectionVisibility(rvBreakfast, tvBreakfastEmpty, breakfast);
+        updateMealSectionVisibility(rvLunch, tvLunchEmpty, lunch);
+        updateMealSectionVisibility(rvDinner, tvDinnerEmpty, dinner);
+        updateMealSectionVisibility(rvSnack, tvSnackEmpty, snack);
+
         tvBreakfastCal.setText(String.format("%.0f kcal", sumCalories(breakfast)));
         tvLunchCal.setText(String.format("%.0f kcal", sumCalories(lunch)));
         tvDinnerCal.setText(String.format("%.0f kcal", sumCalories(dinner)));
@@ -202,6 +206,16 @@ public class LogFragment extends Fragment {
 
         double totalCal = sumCalories(allLogs);
         tvTotalCal.setText(String.format("Tổng: %.0f kcal", totalCal));
+    }
+
+    private void updateMealSectionVisibility(RecyclerView rv, TextView emptyTv, List<DailyLog> logs) {
+        if (logs.isEmpty()) {
+            rv.setVisibility(View.GONE);
+            emptyTv.setVisibility(View.VISIBLE);
+        } else {
+            rv.setVisibility(View.VISIBLE);
+            emptyTv.setVisibility(View.GONE);
+        }
     }
 
     private void onDeleteLog(DailyLog log) {

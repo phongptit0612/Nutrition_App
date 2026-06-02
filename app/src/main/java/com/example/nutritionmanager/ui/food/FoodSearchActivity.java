@@ -39,7 +39,6 @@ public class FoodSearchActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_food_search);
 
-        // Nhận dữ liệu từ Intent
         selectedDate     = getIntent().getStringExtra(LogFragment.EXTRA_DATE);
         selectedMealType = getIntent().getStringExtra(LogFragment.EXTRA_MEAL_TYPE);
 
@@ -77,7 +76,7 @@ public class FoodSearchActivity extends AppCompatActivity {
                     String kw = s.toString().trim();
                     List<Food> foods = kw.isEmpty() ? foodDao.getAllFoods() : foodDao.searchFoods(kw);
                     if (adapter != null) {
-                        adapter.updateData(foods);
+                        adapter.updateData(foods, kw);
                     }
                 }
             });
@@ -95,7 +94,14 @@ public class FoodSearchActivity extends AppCompatActivity {
     }
 
     private void loadFoods(List<Food> foods) {
-        adapter = new FoodAdapter(foods, food -> openAddFood(food));
+        adapter = new FoodAdapter(foods, food -> openAddFood(food), food -> {
+            boolean newFav = !food.isFavorite();
+            food.setFavorite(newFav);
+            foodDao.toggleFavorite(food.getId(), newFav);
+            adapter.notifyDataSetChanged();
+            String msg = newFav ? "Đã thêm vào yêu thích! ❤️" : "Đã bỏ yêu thích! 💔";
+            android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_SHORT).show();
+        });
         if (rvFoods != null) {
             rvFoods.setAdapter(adapter);
         }

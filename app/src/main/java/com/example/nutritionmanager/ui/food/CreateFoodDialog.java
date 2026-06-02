@@ -12,10 +12,6 @@ import android.widget.Toast;
 import com.example.nutritionmanager.R;
 import com.example.nutritionmanager.model.Food;
 
-/**
- * Dialog for creating a custom food item.
- * Allows entering name, calories, protein, carbs, fat, and unit.
- */
 public class CreateFoodDialog extends Dialog {
 
     public interface OnFoodCreatedListener {
@@ -23,6 +19,7 @@ public class CreateFoodDialog extends Dialog {
     }
 
     private final OnFoodCreatedListener listener;
+    private Food foodToEdit = null;
 
     private EditText etName, etCalories, etProtein, etCarbs, etFat, etUnit;
     private Button btnCreate, btnCancel;
@@ -32,12 +29,17 @@ public class CreateFoodDialog extends Dialog {
         this.listener = listener;
     }
 
+    public CreateFoodDialog(@NonNull Context context, Food foodToEdit, OnFoodCreatedListener listener) {
+        super(context);
+        this.listener = listener;
+        this.foodToEdit = foodToEdit;
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dialog_create_food);
-        setTitle("Tạo thực phẩm mới");
-
+        
         etName     = findViewById(R.id.et_new_food_name);
         etCalories = findViewById(R.id.et_new_food_calories);
         etProtein  = findViewById(R.id.et_new_food_protein);
@@ -46,6 +48,19 @@ public class CreateFoodDialog extends Dialog {
         etUnit     = findViewById(R.id.et_new_food_unit);
         btnCreate  = findViewById(R.id.btn_new_food_create);
         btnCancel  = findViewById(R.id.btn_new_food_cancel);
+
+        if (foodToEdit != null) {
+            setTitle("Cập nhật thực phẩm");
+            btnCreate.setText("Cập nhật");
+            etName.setText(foodToEdit.getName());
+            etCalories.setText(String.format(java.util.Locale.US, "%.1f", foodToEdit.getCalories()));
+            etProtein.setText(String.format(java.util.Locale.US, "%.1f", foodToEdit.getProtein()));
+            etCarbs.setText(String.format(java.util.Locale.US, "%.1f", foodToEdit.getCarbs()));
+            etFat.setText(String.format(java.util.Locale.US, "%.1f", foodToEdit.getFat()));
+            etUnit.setText(foodToEdit.getUnit());
+        } else {
+            setTitle("Tạo thực phẩm mới");
+        }
 
         btnCancel.setOnClickListener(v -> dismiss());
 
@@ -66,8 +81,18 @@ public class CreateFoodDialog extends Dialog {
                 String unit     = etUnit.getText().toString().trim();
                 if (unit.isEmpty()) unit = "100g";
 
-                Food food = new Food(name, calories, protein, carbs, fat, unit, true);
-                listener.onCreated(food);
+                if (foodToEdit != null) {
+                    foodToEdit.setName(name);
+                    foodToEdit.setCalories(calories);
+                    foodToEdit.setProtein(protein);
+                    foodToEdit.setCarbs(carbs);
+                    foodToEdit.setFat(fat);
+                    foodToEdit.setUnit(unit);
+                    listener.onCreated(foodToEdit);
+                } else {
+                    Food food = new Food(name, calories, protein, carbs, fat, unit, true);
+                    listener.onCreated(food);
+                }
                 dismiss();
 
             } catch (NumberFormatException e) {

@@ -1,17 +1,12 @@
 package com.example.nutritionmanager.model;
 
-/**
- * Model class for a daily food log entry.
- * References a Food item with a portion multiplier.
- */
 public class DailyLog {
     private int id;
-    private String date;        // YYYY-MM-DD
-    private String mealType;    // "Sáng", "Trưa", "Tối", "Snack"
+    private String date;        
+    private String mealType;    
     private int foodId;
-    private double portion;     // portion multiplier (e.g. 1.5 = 1.5x the base unit)
+    private double portion;     
 
-    // Joined fields from food table (not stored in DB, filled via JOIN query)
     private String foodName;
     private double baseCal;
     private double baseProtein;
@@ -28,17 +23,10 @@ public class DailyLog {
         this.portion = portion;
     }
 
-    // =====================================================
-    // Computed helpers (calories * portion)
-    // =====================================================
     public double getTotalCalories() { return baseCal * portion; }
     public double getTotalProtein()  { return baseProtein * portion; }
     public double getTotalCarbs()    { return baseCarbs * portion; }
     public double getTotalFat()      { return baseFat * portion; }
-
-    // =====================================================
-    // GETTERS & SETTERS
-    // =====================================================
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }

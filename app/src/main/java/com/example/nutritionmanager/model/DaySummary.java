@@ -1,9 +1,5 @@
 package com.example.nutritionmanager.model;
 
-/**
- * Holds aggregated nutrition summary for a given date.
- * Used to populate Dashboard and History screens.
- */
 public class DaySummary {
     private String date;
     private double totalCalories;

@@ -1,8 +1,5 @@
 package com.example.nutritionmanager.model;
 
-/**
- * Model class for a food item in the database.
- */
 public class Food {
     private int id;
     private String name;
@@ -12,6 +9,7 @@ public class Food {
     private double fat;
     private String unit;
     private boolean isCustom;
+    private boolean isFavorite;
 
     public Food() {}
 
@@ -24,11 +22,20 @@ public class Food {
         this.fat = fat;
         this.unit = unit;
         this.isCustom = isCustom;
+        this.isFavorite = false;
     }
 
-    // =====================================================
-    // GETTERS & SETTERS
-    // =====================================================
+    public Food(String name, double calories, double protein,
+                double carbs, double fat, String unit, boolean isCustom, boolean isFavorite) {
+        this.name = name;
+        this.calories = calories;
+        this.protein = protein;
+        this.carbs = carbs;
+        this.fat = fat;
+        this.unit = unit;
+        this.isCustom = isCustom;
+        this.isFavorite = isFavorite;
+    }
 
     public int getId() { return id; }
     public void setId(int id) { this.id = id; }
@@ -53,4 +60,7 @@ public class Food {
 
     public boolean isCustom() { return isCustom; }
     public void setCustom(boolean custom) { isCustom = custom; }
+
+    public boolean isFavorite() { return isFavorite; }
+    public void setFavorite(boolean favorite) { isFavorite = favorite; }
 }

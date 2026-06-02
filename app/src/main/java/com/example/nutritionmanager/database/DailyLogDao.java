@@ -10,11 +10,6 @@ import com.example.nutritionmanager.model.DaySummary;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * DAO for daily_log table.
- * Handles all CRUD operations for meal log entries.
- * Uses JOIN queries to retrieve food details alongside log entries.
- */
 public class DailyLogDao {
 
     private final DatabaseHelper dbHelper;
@@ -23,10 +18,6 @@ public class DailyLogDao {
         this.dbHelper = dbHelper;
     }
 
-    /**
-     * INSERT a new log entry (add food to a meal).
-     * Returns the new row ID or -1 on failure.
-     */
     public long insertLog(DailyLog log) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         ContentValues cv = new ContentValues();
@@ -39,9 +30,6 @@ public class DailyLogDao {
         return id;
     }
 
-    /**
-     * DELETE a log entry by its ID.
-     */
     public int deleteLog(int logId) {
         SQLiteDatabase db = dbHelper.getWritableDatabase();
         int rows = db.delete(
@@ -53,10 +41,6 @@ public class DailyLogDao {
         return rows;
     }
 
-    /**
-     * SELECT all log entries for a given date with food details (JOIN).
-     * SQL JOIN: daily_log LEFT JOIN foods ON daily_log.food_id = foods.id
-     */
     public List<DailyLog> getLogsForDate(String date) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<DailyLog> logs = new ArrayList<>();
@@ -102,10 +86,6 @@ public class DailyLogDao {
         return logs;
     }
 
-    /**
-     * SELECT aggregated nutrition summary for a single date.
-     * Uses SUM and JOIN to aggregate all meals.
-     */
     public DaySummary getSummaryForDate(String date) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         DaySummary summary = new DaySummary(date, 0, 0, 0, 0);
@@ -133,10 +113,6 @@ public class DailyLogDao {
         return summary;
     }
 
-    /**
-     * SELECT aggregated calorie summary for the last N days.
-     * Used for the Bar Chart in History screen.
-     */
     public List<DaySummary> getCaloriesForLastNDays(int days) {
         SQLiteDatabase db = dbHelper.getReadableDatabase();
         List<DaySummary> summaries = new ArrayList<>();

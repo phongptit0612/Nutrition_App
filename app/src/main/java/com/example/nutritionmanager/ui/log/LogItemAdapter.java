@@ -13,9 +13,6 @@ import com.example.nutritionmanager.model.DailyLog;
 
 import java.util.List;
 
-/**
- * RecyclerView Adapter for log entries within a meal section.
- */
 public class LogItemAdapter extends RecyclerView.Adapter<LogItemAdapter.LogViewHolder> {
 
     public interface OnDeleteListener {

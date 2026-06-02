@@ -8,11 +8,6 @@ import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 
-/**
- * Custom View: Circular Progress Bar.
- * Draws a ring-style progress indicator for the calorie dashboard.
- * Pure Java/Canvas implementation - no external library needed.
- */
 public class CircularProgressBar extends View {
 
     private Paint backgroundPaint;
@@ -20,11 +15,10 @@ public class CircularProgressBar extends View {
     private Paint textPaint;
     private Paint labelPaint;
 
-    private int progress = 0;       // 0 to 100
+    private int progress = 0;       
     private float strokeWidth = 28f;
     private RectF ovalRect;
 
-    // Colors
     private static final int COLOR_BACKGROUND = Color.parseColor("#2A2A3E");
     private static final int COLOR_PROGRESS   = Color.parseColor("#6C63FF");
     private static final int COLOR_OVER       = Color.parseColor("#FF4757");
@@ -79,32 +73,38 @@ public class CircularProgressBar extends View {
         float cy = height / 2f;
         float radius = Math.min(cx, cy) - strokeWidth;
 
-        // Update oval rect for arc drawing
         ovalRect.set(cx - radius, cy - radius, cx + radius, cy + radius);
 
-        // Draw background circle
         canvas.drawCircle(cx, cy, radius, backgroundPaint);
 
-        // Draw progress arc (starts from top = -90 degrees)
         float sweepAngle = (progress / 100f) * 360f;
         progressPaint.setColor(progress >= 100 ? COLOR_OVER : COLOR_PROGRESS);
         canvas.drawArc(ovalRect, -90f, sweepAngle, false, progressPaint);
 
-        // Draw percentage text in center
         textPaint.setTextSize(radius * 0.40f);
         canvas.drawText(progress + "%", cx, cy + textPaint.getTextSize() / 3, textPaint);
 
-        // Draw label below percentage
         labelPaint.setTextSize(radius * 0.18f);
         canvas.drawText("CALO", cx, cy + textPaint.getTextSize() * 0.9f + labelPaint.getTextSize(), labelPaint);
     }
 
-    /**
-     * Set current progress (0-100+). Triggers redraw.
-     */
-    public void setProgress(int progress) {
-        this.progress = Math.max(0, progress);
-        invalidate();
+    private android.animation.ValueAnimator progressAnimator = null;
+
+    public void setProgress(int targetProgress) {
+        int finalProgress = Math.max(0, targetProgress);
+        if (progressAnimator != null) {
+            progressAnimator.cancel();
+        }
+
+        int startProgress = this.progress;
+        progressAnimator = android.animation.ValueAnimator.ofInt(startProgress, finalProgress);
+        progressAnimator.setDuration(850); 
+        progressAnimator.setInterpolator(new android.view.animation.DecelerateInterpolator());
+        progressAnimator.addUpdateListener(animation -> {
+            this.progress = (int) animation.getAnimatedValue();
+            invalidate();
+        });
+        progressAnimator.start();
     }
 
     public int getProgress() {
